@@ -28,7 +28,7 @@ def test_invalid_prediction():
 
     assert response.status_code == 422
 
-def test_valid_prediction():
+def test_valid_prediction(test_db):
 
     loan_data = {
         "State": "VA",
@@ -66,3 +66,15 @@ def test_valid_prediction():
     )
 
     assert abs(total - 1.0) < 0.000001
+
+    assessment_id = data["assessment_id"]
+
+    history_response = client.get("/assessments?limit=1")
+
+    assert history_response.status_code == 200
+
+    saved_assessment = history_response.json()[0]
+
+    assert saved_assessment["id"] == assessment_id
+    assert saved_assessment["prediction"] == data["prediction"]
+    assert saved_assessment["loan_data"] == loan_data

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    container_name: loan-intelligence-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: loan_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: loan_intelligence
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - loan_data:/var/lib/postgresql/data
+
+volumes:
+  loan_data:

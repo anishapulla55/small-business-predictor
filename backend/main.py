@@ -2,6 +2,14 @@ from fastapi import FastAPI
 
 from backend.schemas import LoanRequest
 from backend.model_service import model, predict_loan
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+from sqlalchemy import select
+from fastapi import Query
+
+from backend.database import get_db
+from backend.models import Assessment
 
 app = FastAPI(title="Loan Intelligence API")
 
@@ -24,5 +32,42 @@ def model_info():
 
 
 @app.post("/predict")
-def predict(request: LoanRequest):
-    return predict_loan(request.model_dump())
+def predict(
+    request: LoanRequest,
+    db: Session = Depends(get_db)
+):
+    loan_data = request.model_dump()
+
+    result = predict_loan(loan_data)
+
+    assessment = Assessment(
+        loan_data=loan_data,
+        prediction=result["prediction"],
+        default_probability=result["default_probability"],
+        repayment_probability=result["repayment_probability"]
+    )
+
+    db.add(assessment)
+    db.commit()
+    db.refresh(assessment)
+
+    return {
+        "assessment_id": assessment.id,
+        **result
+    }
+
+
+@app.get("/assessments")
+def get_assessments(
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db)
+):
+    statement = (
+        select(Assessment)
+        .order_by(Assessment.id.desc())
+        .limit(limit)
+    )
+
+    assessments = db.scalars(statement).all()
+
+    return assessments
