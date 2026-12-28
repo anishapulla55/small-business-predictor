@@ -1,2 +1,10 @@
-*.csv
+SBAnational.csv
 .ipynb_checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.local
+.venv/
+node_modules/
+dist/
