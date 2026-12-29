@@ -43,6 +43,8 @@ interface PredictionResult {
     prediction: number
     default_probability: number
     repayment_probability: number
+    model_version: string
+    decision_threshold: number
 }
 
 interface LoanFormProps {
@@ -204,7 +206,8 @@ function LoanForm({ onAssessmentComplete }: LoanFormProps) {
                     </h3>
 
                     <p className="text-sm text-slate-500 mt-1">
-                        Assessment #{result.assessment_id}
+                        Assessment #{result.assessment_id} |
+                        Model V{result.model_version}
                     </p>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -236,8 +239,10 @@ function LoanForm({ onAssessmentComplete }: LoanFormProps) {
                     </p>
 
                     <p className="mt-2 text-xs text-slate-500">
-                        Educational model output. Probability estimates
-                        have not been calibrated.
+                        Calibrated on historical loan data.
+                        Classification threshold:
+                        {' '}{(result.decision_threshold * 100).toFixed(0)}%.
+                        Not intended for real-world lending decisions.
                     </p>
                 </div>
             )}

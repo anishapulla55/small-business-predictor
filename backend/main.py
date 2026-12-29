@@ -1,7 +1,13 @@
 from fastapi import FastAPI
 
 from backend.schemas import LoanRequest
-from backend.model_service import model, predict_loan
+from backend.model_service import (
+    model,
+    predict_loan,
+    model_metrics,
+    MODEL_VERSION,
+    THRESHOLD
+)
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
@@ -41,6 +47,8 @@ def predict(
     result = predict_loan(loan_data)
 
     assessment = Assessment(
+        model_version=result["model_version"],
+        decision_threshold=result["decision_threshold"],
         loan_data=loan_data,
         prediction=result["prediction"],
         default_probability=result["default_probability"],
@@ -71,3 +79,7 @@ def get_assessments(
     assessments = db.scalars(statement).all()
 
     return assessments
+
+@app.get("/model/metrics")
+def get_model_metrics():
+    return model_metrics

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Activity, Landmark } from 'lucide-react'
 import LoanForm from './components/LoanForm'
 import AssessmentHistory from './components/AssessmentHistory'
+import ModelPerformance from './components/ModelPerformance'
 
 function App() {
   const [status, setStatus] = useState('Checking...')
@@ -46,6 +47,10 @@ function App() {
         <h2 className="text-3xl font-bold">
           Loan Risk Analytics
         </h2>
+
+        <div className="mt-8">
+          <ModelPerformance />
+        </div>
 
         <p className="text-slate-500 mt-2">
           Machine learning assessment of historical loan outcomes.

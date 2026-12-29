@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 
 interface Assessment {
     id: number
+    model_version: string
+    decision_threshold: number
     prediction: number
     default_probability: number
     repayment_probability: number
@@ -10,6 +12,7 @@ interface Assessment {
         State: string
         GrAppv: number
     }
+
 }
 
 import {
@@ -55,20 +58,24 @@ function AssessmentHistory() {
         return () => controller.abort()
     }, [])
 
-    const total = assessments.length
+    const currentAssessments = assessments.filter(
+        (assessment) => assessment.model_version === '2.0'
+    )
 
-    const predictedDefaults = assessments.filter(
+    const total = currentAssessments.length
+
+    const predictedDefaults = currentAssessments.filter(
         (assessment) => assessment.prediction === 0
     ).length
 
     const averageDefaultScore = total > 0
-        ? assessments.reduce(
+        ? currentAssessments.reduce(
             (sum, assessment) => sum + assessment.default_probability,
             0
         ) / total
         : 0
 
-    const chartData = [...assessments].reverse().map((assessment) => ({
+    const chartData = [...currentAssessments].reverse().map((assessment) => ({
         name: `#${assessment.id}`,
         defaultScore: Number(
             (assessment.default_probability * 100).toFixed(2)
@@ -88,7 +95,7 @@ function AssessmentHistory() {
         { range: '80–100%', count: 0 },
     ]
 
-    assessments.forEach((assessment) => {
+    currentAssessments.forEach((assessment) => {
         const index = Math.min(
             4,
             Math.floor(assessment.default_probability * 5)
@@ -210,8 +217,8 @@ function AssessmentHistory() {
                     </ResponsiveContainer>
 
                     <p className="text-xs text-slate-500 mt-2">
-                        Statistics reflect the latest 20 assessments.
-                        Scores are not observed default rates.
+                        Statistics reflect Model V2.0 records among the latest
+                        20 assessments. Scores are not observed default rates.
                     </p>
 
                 </div>
@@ -221,7 +228,7 @@ function AssessmentHistory() {
                 <table className="w-full text-left text-sm">
                     <thead className="bg-slate-100">
                         <tr>
-                            {['ID', 'State', 'Loan Amount', 'Prediction',
+                            {['ID', 'Model', 'State', 'Loan Amount', 'Prediction',
                                 'Default Score', 'Date'].map((heading) => (
                                     <th key={heading} className="p-3">
                                         {heading}
@@ -237,6 +244,11 @@ function AssessmentHistory() {
                                 className="border-b border-slate-200"
                             >
                                 <td className="p-3">#{assessment.id}</td>
+
+                                <td className="p-3">
+                                    V{assessment.model_version}
+                                </td>
+
                                 <td className="p-3">
                                     {assessment.loan_data.State}
                                 </td>
