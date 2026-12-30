@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
 
@@ -28,8 +29,8 @@ def test_invalid_prediction():
 
     assert response.status_code == 422
 
-def test_valid_prediction(test_db):
 
+def test_valid_prediction(test_db):
     loan_data = {
         "State": "VA",
         "BankState": "VA",
@@ -56,17 +57,19 @@ def test_valid_prediction(test_db):
     data = response.json()
 
     assert data["prediction"] in [0, 1]
-
     assert 0 <= data["default_probability"] <= 1
     assert 0 <= data["repayment_probability"] <= 1
+    assert data["model_version"] == "2.0"
+    assert data["decision_threshold"] == pytest.approx(0.22)
 
     total = (
         data["default_probability"]
         + data["repayment_probability"]
     )
 
-    assert abs(total - 1.0) < 0.000001
+    assert total == pytest.approx(1.0)
 
+    # Verify database persistence
     assessment_id = data["assessment_id"]
 
     history_response = client.get("/assessments?limit=1")
@@ -78,3 +81,45 @@ def test_valid_prediction(test_db):
     assert saved_assessment["id"] == assessment_id
     assert saved_assessment["prediction"] == data["prediction"]
     assert saved_assessment["loan_data"] == loan_data
+    assert saved_assessment["model_version"] == "2.0"
+
+    # Verify SHAP explanation
+    explanation_response = client.get(
+        f"/assessments/{assessment_id}/explanation"
+    )
+
+    assert explanation_response.status_code == 200
+
+    explanation = explanation_response.json()
+
+    total_contribution = sum(
+        item["contribution"]
+        for item in explanation["contributions"]
+    )
+
+    assert len(explanation["contributions"]) == 12
+
+    assert (
+        explanation["base_raw_score"] + total_contribution
+        == pytest.approx(explanation["raw_default_score"])
+    )
+
+    assert explanation["calibrated_default_score"] == pytest.approx(
+        data["default_probability"]
+    )
+
+
+def test_feature_importance():
+    response = client.get("/model/importance")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["model_version"] == "2.0"
+    assert len(data["features"]) == 12
+
+    assert all(
+        item["importance"] >= 0
+        for item in data["features"]
+    )

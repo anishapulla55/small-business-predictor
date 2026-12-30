@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PredictionExplanation from './PredictionExplanation'
 
 interface Assessment {
     id: number
@@ -33,6 +34,7 @@ function AssessmentHistory() {
     const [assessments, setAssessments] = useState<Assessment[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [selectedId, setSelectedId] = useState<number | null>(null)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -229,7 +231,7 @@ function AssessmentHistory() {
                     <thead className="bg-slate-100">
                         <tr>
                             {['ID', 'Model', 'State', 'Loan Amount', 'Prediction',
-                                'Default Score', 'Date'].map((heading) => (
+                                'Default Score', 'Date', 'Action'].map((heading) => (
                                     <th key={heading} className="p-3">
                                         {heading}
                                     </th>
@@ -266,11 +268,30 @@ function AssessmentHistory() {
                                 <td className="p-3">
                                     {new Date(assessment.created_at).toLocaleDateString()}
                                 </td>
+                                <td className="p-3">
+                                    {assessment.model_version === '2.0' ? (
+                                        <button
+                                            onClick={() => setSelectedId(assessment.id)}
+                                            className="text-blue-700 font-medium hover:underline"
+                                        >
+                                            Explain
+                                        </button>
+                                    ) : (
+                                        <span className="text-slate-400">Unavailable</span>
+                                    )}
+                                </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+
+            {selectedId !== null && (
+                <PredictionExplanation
+                    key={selectedId}
+                    assessmentId={selectedId}
+                />
+            )}
         </div>
     )
 }

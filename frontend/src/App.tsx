@@ -3,6 +3,7 @@ import { Activity, Landmark } from 'lucide-react'
 import LoanForm from './components/LoanForm'
 import AssessmentHistory from './components/AssessmentHistory'
 import ModelPerformance from './components/ModelPerformance'
+import Explainability from './components/Explainability'
 
 function App() {
   const [status, setStatus] = useState('Checking...')
@@ -52,6 +53,10 @@ function App() {
           <ModelPerformance />
         </div>
 
+        <div className="mt-8">
+          <Explainability />
+        </div>
+        
         <p className="text-slate-500 mt-2">
           Machine learning assessment of historical loan outcomes.
         </p>

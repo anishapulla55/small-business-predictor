@@ -17,6 +17,13 @@ from fastapi import Query
 from backend.database import get_db
 from backend.models import Assessment
 
+from fastapi import HTTPException
+
+from backend.explanation_service import (
+    explain_loan,
+    feature_importance
+)
+
 app = FastAPI(title="Loan Intelligence API")
 
 
@@ -83,3 +90,33 @@ def get_assessments(
 @app.get("/model/metrics")
 def get_model_metrics():
     return model_metrics
+
+@app.get("/model/importance")
+def get_feature_importance():
+    return feature_importance
+
+@app.get("/assessments/{assessment_id}/explanation")
+def get_assessment_explanation(
+    assessment_id: int,
+    db: Session = Depends(get_db)
+):
+    assessment = db.get(Assessment, assessment_id)
+
+    if assessment is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Assessment not found"
+        )
+
+    if assessment.model_version != MODEL_VERSION:
+        raise HTTPException(
+            status_code=409,
+            detail="Explanation unavailable for this model version"
+        )
+
+    return {
+        "assessment_id": assessment.id,
+        "model_version": assessment.model_version,
+        "calibrated_default_score": assessment.default_probability,
+        **explain_loan(assessment.loan_data)
+    }
