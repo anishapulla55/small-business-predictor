@@ -1,0 +1,42 @@
+name: Application CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      POSTGRES_PASSWORD: ci_test_password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build and start application
+        run: docker compose up -d --build
+
+      - name: Wait for API
+        run: |
+          curl --fail --retry 30 --retry-delay 2 \
+            --retry-all-errors \
+            http://localhost:8080/api/health
+
+      - name: Run backend tests
+        run: docker compose exec -T api python -m pytest -v
+
+      - name: Verify frontend
+        run: curl --fail http://localhost:8080/
+
+      - name: Display logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
