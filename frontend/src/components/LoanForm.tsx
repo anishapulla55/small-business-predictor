@@ -136,7 +136,8 @@ function LoanForm({ onAssessmentComplete }: LoanFormProps) {
             </h3>
 
             <p className="text-sm text-slate-500 mb-6">
-                Enter synthetic loan details to evaluate the model.
+                Use synthetic data only. Do not enter real borrower or business
+                information. This educational demo is not a lending decision tool.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
