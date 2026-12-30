@@ -1,0 +1,55 @@
+{
+  "model_version": "2.0",
+  "sample_size": 200,
+  "base_raw_score": 0.5000842600164896,
+  "features": [
+    {
+      "feature": "Term",
+      "importance": 0.07330187038349811
+    },
+    {
+      "feature": "FranchiseCode",
+      "importance": 0.06264253681639007
+    },
+    {
+      "feature": "UrbanRural",
+      "importance": 0.019788886898355652
+    },
+    {
+      "feature": "NewExist",
+      "importance": 0.009176479526110877
+    },
+    {
+      "feature": "BankState",
+      "importance": 0.009001102198258809
+    },
+    {
+      "feature": "State",
+      "importance": 0.007225462732278341
+    },
+    {
+      "feature": "NoEmp",
+      "importance": 0.007113319765463803
+    },
+    {
+      "feature": "NAICS",
+      "importance": 0.005695940023371903
+    },
+    {
+      "feature": "GrAppv",
+      "importance": 0.004972635647480318
+    },
+    {
+      "feature": "SBA_Appv",
+      "importance": 0.004477759651703418
+    },
+    {
+      "feature": "RevLineCr",
+      "importance": 0.004404140328434851
+    },
+    {
+      "feature": "LowDoc",
+      "importance": 0.0028853500567956538
+    }
+  ]
+}

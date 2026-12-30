@@ -1,57 +1,120 @@
-Small Business Loan Risk Predictor 
+# Small Business Loan Intelligence
 
-A deployed machine learning web application that predicts the repayment risk of SBA small business loans using historical financial and business data.
+A full-stack machine learning application that evaluates 
+historical small business loan default risk using calibrated
+Random Forest predictions and explainable AI.
 
-Overview 
-This project uses a Random Forest classification model trained on real-world SBA loan data to estimate whether a loan is likely to be paid in full or default. 
-The application includes: 
-- End-to-end machine learning pipeline
-- Automated preprocessing and encoding
+**Live Demo:** https://small-business-predictor.onrender.com/
+
+## Features
+
+- Loan default risk assessment
+- Calibrated probability estimates
+- Interactive analytics dashboard
+- Persistent assessment history
+- Global and individual SHAP explanations
+- Model performance visualization
+- Automated testing and Docker-based deployment
+
+## Technology Stack
+
+- Frontend: React, TypeScript, Tailwind CSS, Recharts
+- Backend: Python, FastAPI, Pydantic
+- Machine Learning: scikit-learn, pandas, NumPy, SHAP
+- Database: PostgreSQL, SQLAlchemy, Alembic
+- Infrastructure: Docker, GitHub Actions, Render, Neon
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[React Dashboard] --> B[FastAPI REST API]
+    B --> C[ML Prediction Pipeline]
+    C --> D[Probability Calibration]
+    C --> E[SHAP Explainability]
+    B --> F[(PostgreSQL)]
+```
+
+## Machine Learning
+
+The model was developed using a historical SBA loan dataset
+containing approximately 899,000 records.
+
+The training pipeline includes:
+
+- Data cleaning and preprocessing
+- Temporal training, validation, and testing splits
 - Class imbalance handling
-- Risk probability scoring
-- Interactive Streamlit web application
-- Public cloud deployment
+- Random Forest classification
+- Probability calibration
+- F2-based decision threshold selection
+- SHAP feature analysis
 
-Technologies Used 
-- Python
-- Pandas
-- Scikit-learn
-- Streamlit
-- Joblib
+### Model Performance
 
-Machine Learning Workflow
+Evaluated on 130,210 held-out loan records from 2007–2009.
 
-1.) Cleaned and preprocessed SBA loan dataset 
+| Metric | Result |
+|---|---:|
+| Baseline Accuracy | 60.93% |
+| Model Accuracy | 74.07% |
+| Balanced Accuracy | 76.22% |
+| Default Precision | 62.15% |
+| Default Recall | 86.05% |
+| ROC-AUC | 0.8546 |
+| F2 Score | 0.7991 |
+| Uncalibrated Brier Score | 0.2226 |
+| Calibrated Brier Score | 0.1450 |
 
-2.) Handled categorical and numerical features using pipelines 
+## Local Development
 
-3.) Built a preprocessing + model pipeline using ColumnTransformer 
+Prerequisites:
+- Docker
+- Docker Compose
 
-4.) Trained a Random Forest classifier 
+Create a `.env` file using `.env.example` as a template
+and configure a local PostgreSQL password.
 
-5.) Evaluated model performance using classification metrics 
+From the project root, run:
 
-6.) Deployed the model as an interactive web application 
+```bash
+docker compose up -d --build
+```
 
+Open http://localhost:8080.
 
-Model Performance 
-* Accuracy: ~86%
-* Default Recall: ~83%
-The model was optimied to better identify risky loans rather than maximizing raw accuracy alone.
+## Testing
 
-Live Demo
-https://small-business-predictor-dg9teazs9dftz9xgxhbvxn.streamlit.app/
+```bash
+docker compose exec -T api python -m pytest -v
+```
 
-<img width="1573" height="1305" alt="image" src="https://github.com/user-attachments/assets/e8253b04-9d98-4f02-aba5-9738fb5a2dfd" />
+GitHub Actions automatically builds the application and
+runs backend tests and frontend validation.
 
-<img width="609" height="449" alt="image" src="https://github.com/user-attachments/assets/4a879b20-2b87-4e94-bb9d-758cd6447b10" />
+## Deployment
 
+The public application is hosted on Render with a Neon
+PostgreSQL database. Anonymous browser sessions isolate
+assessment history between visitors.
 
-Future Improvements
-* Additional model experimentation
-* Feature importance visualizations
-* Explainable AI integrations
-* Historical trend dashboards
-* Threashold optimization for risk-sensitive predictions
+## Limitations
 
-Author: Anisha Pulla 
+This project is intended for educational and research
+purposes only. It uses historical loan data and has not
+been validated for modern lending decisions or evaluated
+comprehensively for algorithmic fairness.
+
+SHAP explanations describe model behavior rather than
+causal relationships. Use synthetic data only.
+
+The original training dataset is not included in the
+repository due to its size.
+
+## Author
+
+Anisha Pulla
+
+Computer Science, Virginia Tech — May 2027
+
+https://anishapulla.com
